@@ -21,3 +21,7 @@ then visit http://localhost:8000.
 ## Notes
 
 Scoring thresholds are heuristic estimates, not clinical measurements. Stop and rest if you feel strain or hoarseness.
+
+## Credit
+
+Created by Prem Chandran.

@@ -502,3 +502,4 @@
   .tour-actions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;}
   .tour-actions .spacer{flex:1;}
   .tour-actions{position:sticky;bottom:-18px;background:var(--panel);padding:12px 0 2px;}
+  .credit{margin:28px 0 8px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:0.1em;color:var(--text-dim);}
