@@ -20,6 +20,7 @@
       <button class="tab" role="tab" id="tabPractice" aria-selected="true" aria-controls="viewPractice">Practice</button>
       <button class="tab" role="tab" id="tabWarmup" aria-selected="false" aria-controls="viewWarmup">Warm-up</button>
       <button class="tab" role="tab" id="tabProgress" aria-selected="false" aria-controls="viewProgress">Progress</button>
+      <button class="guide-btn" id="guideBtn" type="button" aria-haspopup="dialog">Guide</button>
     </nav>
   </header>
 
@@ -273,6 +274,22 @@
     <div class="safety">A genuinely deeper voice usually comes from relaxing the throat and supporting from the chest, not from forcing the larynx down or straining. If you feel tightness, hoarseness, or pain while practicing, stop and rest your voice — and consider a speech-language pathologist or voice coach if you want to change your pitch long-term.</div>
   </details>
 
+</div>
+
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle" hidden>
+  <div class="tour-card">
+    <div class="tour-step" id="tourStepLabel"></div>
+    <h2 id="tourTitle"></h2>
+    <div class="tour-body" id="tourBody"></div>
+    <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+    <div class="tour-actions">
+      <button type="button" class="linklike" id="tourSkip">Skip guide</button>
+      <span class="spacer"></span>
+      <button type="button" id="tourGo" style="display:none;">Take me there</button>
+      <button type="button" id="tourBack">Back</button>
+      <button type="button" class="primary" id="tourNext">Next</button>
+    </div>
+  </div>
 </div>
 
 <script src="app.js"></script>

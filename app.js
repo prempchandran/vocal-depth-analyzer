@@ -137,6 +137,16 @@
   const refFile = $('refFile');
   const refNote = $('refNote');
   const tabWarmup = $('tabWarmup');
+  const guideBtn = $('guideBtn');
+  const tourEl = $('tour');
+  const tourStepLabel = $('tourStepLabel');
+  const tourTitle = $('tourTitle');
+  const tourBody = $('tourBody');
+  const tourDots = $('tourDots');
+  const tourSkip = $('tourSkip');
+  const tourGo = $('tourGo');
+  const tourBack = $('tourBack');
+  const tourNext = $('tourNext');
   const viewWarmup = $('viewWarmup');
   const profileSelect = $('profileSelect');
   const profileNewBtn = $('profileNewBtn');
@@ -1697,6 +1707,111 @@
     });
   });
 
+
+  // ---------- Guided walkthrough ----------
+  const TOUR_STEPS = [
+    {title:'Welcome: your voice, in a mirror', go:null, body:
+      '<p>This app is a <b>mirror and a scoreboard for your voice</b>. It listens through your microphone, shows what your voice is doing in real time, and scores how close you are to a target voice.</p>'+
+      '<div class="analogy">It cannot change your voice for you. Like the mirror at the gym, it shows whether the lift is working while you do the lifting.</div>'+
+      '<p>Everything runs in your browser. Audio is never uploaded, and your scores are stored on this device only.</p>'+
+      '<p>This guide takes about two minutes. You can reopen it any time from the <b>Guide</b> button.</p>'},
+    {title:'Step 1: start the mic and calibrate', go:'practice', body:
+      '<ol><li>Press <b>Start microphone</b> and allow access. Stay <b>quiet for one second</b>: the app measures your room noise (quiet, moderate or high).</li>'+
+      '<li>Press <b>Calibrate baseline</b> and read the sentence aloud for six seconds in your <b>normal, relaxed voice</b>.</li></ol>'+
+      '<div class="analogy">Your baseline is the ground floor of a building. Every target is described as "this many floors down" (semitones below your baseline), so a target means the same thing for any voice.</div>'+
+      '<div class="tip">Use the <b>Baseline</b> dropdown to keep separate profiles, for example Morning and After warm-up, because your voice is a different instrument at different times of day.</div>'},
+    {title:'Step 2: warm up (about 2 minutes)', go:'warmup', body:
+      '<p>Open the <b>Warm-up</b> tab and press Start. Four short exercises: a gentle hum, a lip trill glide, a low sustained note, and easy low speaking.</p>'+
+      '<div class="analogy">Warming up is stretching before a run. Cold vocal folds are stiff; warm ones move freely, so low notes take less effort and carry less strain risk.</div>'+
+      '<p>Each step is timed, shows your live pitch, and tells you whether it was on target with one tip if not.</p>'},
+    {title:'Step 3: choose a target voice', go:'practice', body:
+      '<p>Pick a card in <b>Target voice presets</b>. They run from a barely-there lift (<b>Subtle Depth</b>) to dramatic (<b>Trailer Voice</b>). Each defines how far below your baseline to sit, plus a pace, pause style, pitch movement and loudness range.</p>'+
+      '<ul><li><b>Custom</b>: set your own depth and tolerance.</li><li><b>Learn from a voice clip</b>: upload 10 to 60 seconds of clean speech and the app turns its pitch, speed and pauses into your target.</li></ul>'+
+      '<div class="tip">Start with Subtle Depth or Warm Narrator. Deeper is not automatically better: authority also comes from slower pace, pauses, and ending sentences on a falling note.</div>'},
+    {title:'Step 4: read your live score', go:'practice', body:
+      '<p>While you talk you will see your pitch in Hz and as a note, a <b>voice score ring</b>, and the <b>depth meter</b>.</p>'+
+      '<ul><li><b>Depth meter</b>: the amber marker is your voice, the green zone is the target. Left means deeper than your baseline.</li>'+
+      '<li><b>Score</b> = pitch (50%) + resonance (30%) + steadiness (20%). Green at 80 or above means you are in the zone.</li>'+
+      '<li>The feedback line gives <b>one fix at a time</b>.</li></ul>'+
+      '<div class="analogy">It is a guitar tuner: the marker is the needle, the green zone is the in-tune window. You are steering the needle into the window while speaking normally.</div>'},
+    {title:'Step 5: reading practice', go:'practice', body:
+      '<p>Once the mic is on, your baseline is set and a preset is picked, a <b>script written for that preset</b> appears. Press <b>Start reading</b>, read it aloud at your natural pace, then press <b>Finished reading</b>.</p>'+
+      '<ul><li><b>Five scores</b>: pace, pausing, intonation (pitch movement), energy (loudness swing) and steadiness.</li>'+
+      '<li><b>Pitch contour</b>: your pitch as a line, with the target movement shaded and your pauses in amber.</li>'+
+      '<li><b>Phrasing</b>: whether your pauses landed on commas and full stops.</li>'+
+      '<li><b>Play back</b>: hear yourself. It is like a photo of your face instead of your mirror reflection, and much closer to what others hear.</li></ul>'+
+      '<div class="tip">Change <b>one thing</b> per attempt, such as slowing down or pausing at full stops, then read again.</div>'},
+    {title:'Step 6: track your progress', go:'progress', body:
+      '<p>Every reading, live session and warm-up is logged in the <b>Progress</b> tab: a trend chart for any metric, your day streak, best reading, and a recent-sessions table.</p>'+
+      '<p>Judge yourself by the <b>trend line</b>, not any single reading. Voices vary day to day like weight on a scale, and the average direction is what counts. <b>Export CSV</b> saves everything to a spreadsheet.</p>'},
+    {title:'A 10-minute routine that works', go:null, body:
+      '<ol><li><b>Warm up</b> for 2 minutes.</li>'+
+      '<li><b>Calibrate</b> for 30 seconds if your profile has not been set today.</li>'+
+      '<li><b>Live practice</b> for 2 to 3 minutes on one preset: speak normally and keep the marker in the green zone.</li>'+
+      '<li><b>Two or three readings</b>, changing one thing each time.</li>'+
+      '<li><b>Play back</b> your best and worst reading and notice the difference.</li>'+
+      '<li>Check <b>Progress</b> once a week.</li></ol>'+
+      '<div class="analogy">Short and regular beats long and rare, as with the gym: four or five 10-minute sessions a week builds more than one long one. The app suggests a rest after 15 minutes.</div>'+
+      '<div class="tip">Never force your voice lower. If you feel tightness, hoarseness or pain, stop and rest. A speech-language pathologist can help with long-term pitch change.</div>'}
+  ];
+  let tourIdx = 0, tourReturnFocus = null;
+
+  function renderTour(){
+    const st = TOUR_STEPS[tourIdx];
+    tourStepLabel.textContent = 'Guide · ' + (tourIdx+1) + ' of ' + TOUR_STEPS.length;
+    tourTitle.textContent = st.title;
+    tourBody.innerHTML = st.body; // static, authored text above
+    tourDots.innerHTML = '';
+    TOUR_STEPS.forEach((x,i)=>{
+      const d = document.createElement('span');
+      d.className = 'tour-dot' + (i === tourIdx ? ' on' : '');
+      tourDots.appendChild(d);
+    });
+    tourBack.style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
+    tourNext.textContent = tourIdx === TOUR_STEPS.length-1 ? 'Done' : 'Next';
+    tourGo.style.display = st.go ? '' : 'none';
+    tourSkip.style.display = tourIdx === TOUR_STEPS.length-1 ? 'none' : '';
+    tourEl.querySelector('.tour-card').scrollTop = 0;
+  }
+  function openTour(){
+    tourReturnFocus = document.activeElement;
+    tourIdx = 0;
+    renderTour();
+    tourEl.hidden = false;
+    tourNext.focus();
+  }
+  function closeTour(){
+    tourEl.hidden = true;
+    store.set('tourSeen', '1');
+    if(tourReturnFocus && tourReturnFocus.focus){ try{ tourReturnFocus.focus(); }catch(e){} }
+  }
+  tourNext.addEventListener('click', ()=>{
+    if(tourIdx >= TOUR_STEPS.length-1){ closeTour(); return; }
+    tourIdx++; renderTour();
+  });
+  tourBack.addEventListener('click', ()=>{ if(tourIdx > 0){ tourIdx--; renderTour(); } });
+  tourSkip.addEventListener('click', closeTour);
+  tourGo.addEventListener('click', ()=>{
+    const go = TOUR_STEPS[tourIdx].go;
+    closeTour();
+    if(go) showTab(go);
+  });
+  guideBtn.addEventListener('click', openTour);
+  document.addEventListener('keydown', (e)=>{
+    if(tourEl.hidden) return;
+    if(e.key === 'Escape'){ closeTour(); return; }
+    if(e.key === 'ArrowRight'){ tourNext.click(); return; }
+    if(e.key === 'ArrowLeft'){ tourBack.click(); return; }
+    if(e.key === 'Tab'){ // keep focus inside the dialog
+      const items = Array.prototype.filter.call(tourEl.querySelectorAll('button'), b=> b.offsetParent !== null && b.style.visibility !== 'hidden');
+      if(!items.length) return;
+      const first = items[0], last = items[items.length-1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
+  tourEl.addEventListener('click', (e)=>{ if(e.target === tourEl) closeTour(); });
+
   // ---------- Rest reminder ----------
   restDismiss.addEventListener('click', ()=>{
     restAnchor = performance.now();
@@ -1954,6 +2069,7 @@
     refTarget = await loadJSON('reference', null);
     renderRefNote();
     renderPresetList();
+    if(!(await store.get('tourSeen'))) openTour(); // first visit: offer the guide
     refreshReadingPanelVisibility();
   }
   init();
